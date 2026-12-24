@@ -793,7 +793,7 @@
   /* Pre-rendered room images (made from the Kraken Code PSX Sci-Fi
      packs, 256x144), loaded once and reused. */
   const SCENE_IMG = {};
-  const SCENE_V = "4";                 // bump when the rendered images change
+  const SCENE_V = "5";                 // bump when the rendered images change
   function sceneImage(src) {
     if (!SCENE_IMG[src] && typeof Image === "function") {
       const img = new Image();
@@ -852,8 +852,8 @@
                 24 frames of 56x56)
        ritual   a blood circle on the floor, pre-warped to that camera
        spawns   warp creatures that crawl out of the portal and prowl
-                (assets/aft_cargo/mon_demon.png, mon_blood.png: rows idle,
-                walk, attack, death; 48x28 frames)
+                (assets/aft_cargo/gorgon_1..3.png: rows idle, walk,
+                attack, dead; see KINDS for frame sizes)
      Creatures and flames live in room coordinates (metres on the floor)
      and are projected with the camera the room was rendered with, so
      they shrink with distance and sort front to back.
@@ -864,11 +864,11 @@
     // contaminated or breached: fire plus the warp incursion
     quarantine: { key: "quarantine", cam: CAM_STD, ritual: "aft_cargo/q_ritual.png", glow: [126, 100],
       portal: { x: 152, y: 57.5, w: 29, h: 31 }, door: { x: -0.3, z: -4.6 }, circle: { x: -0.25, z: -2.55, r: 0.75 },
-      bounds: { x0: -1.5, x1: 1.3, z0: -4.3, z1: -1.4 }, spawns: ["blood", "demon", "blood"],
+      bounds: { x0: -1.5, x1: 1.3, z0: -4.3, z1: -1.4 }, spawns: ["g1", "g2", "g3"],
       fire: [[-1.3, -1.6, 0.7], [1.0, -3.6, 0.6], [1.2, -1.8, 0.5], [-1.6, -3.0, 0.6], [0.6, -4.5, 0.5]] },
     bunksB: { key: "bunksB", cam: CAM_STD, ritual: "deck4/bb_ritual.png", glow: [129, 104],          // hull breach
       portal: { x: 185, y: 62, w: 34, h: 30 }, door: { x: 1.35, z: -4.6 }, circle: { x: 0, z: -2.4, r: 0.65 },
-      bounds: { x0: -1.0, x1: 1.6, z0: -4.2, z1: -1.0 }, spawns: ["demon", "blood", "blood"],
+      bounds: { x0: -1.0, x1: 1.6, z0: -4.2, z1: -1.0 }, spawns: ["g2", "g3", "g1"],
       fire: [[-1.0, -4.3, 0.8], [1.2, -1.4, 0.6], [-1.3, -1.2, 0.5], [1.1, -3.6, 0.7], [-1.5, -3.0, 0.6], [0.3, -0.4, 0.5]] },
     // damaged: fire only
     airlock4: { cam: CAM_STD, fire: [[-1.5, -4.3, 0.7], [1.4, -3.0, 0.6], [-0.9, -1.0, 0.6], [1.6, -4.4, 0.8], [0.4, -3.6, 0.5], [-1.6, -2.3, 0.6]] },
@@ -897,12 +897,18 @@
     const portalImg = sceneImage(A + "aft_cargo/q_portal.png");
     const ritualImg = cfg.ritual ? sceneImage(A + cfg.ritual) : null;
     const fireImg = sceneImage(A + "fx/fire.png");
-    const sheets = { demon: sceneImage(A + "aft_cargo/mon_demon.png"), blood: sceneImage(A + "aft_cargo/mon_blood.png") };
+    // Gorgons (Craftpix free gorgon sprites, see assets/CREDITS.txt).
+    // Each sheet: rows idle (7), walk (13), attack (7), dead (3).
+    // fw/fh frame size, feet = row of the feet, cx = body centre column.
+    const KINDS = {
+      g1: { img: sceneImage(A + "aft_cargo/gorgon_1.png"), fw: 128, fh: 90, feet: 89, cx: 51 },
+      g2: { img: sceneImage(A + "aft_cargo/gorgon_2.png"), fw: 116, fh: 90, feet: 89, cx: 63 },
+      g3: { img: sceneImage(A + "aft_cargo/gorgon_3.png"), fw: 128, fh: 90, feet: 89, cx: 55 }
+    };
     const P = cfg.portal, PF = { frames: 24, size: 56, fps: 10 };
     const FIRE = { w: 25, h: 51, cols: 16, frames: 64, fps: 24, base: 49, cx: 12.5 };
-    const FW = 48, FH = 28, FEET = 26, CX = 23;               // creature frame, feet row, body centre
-    const ROWS = { idle: [0, 6], walk: [1, 8], attack: [2, 7], death: [3, 4] };
-    const HEIGHT = 0.9;                                       // creature height in metres (sets on screen size)
+    const ROWS = { idle: [0, 7], walk: [1, 13], attack: [2, 7], death: [3, 3] };
+    const HEIGHT = 1.25, BODY = 76;                           // gorgon height in metres; body height in sheet pixels
     const mons = (cfg.spawns || []).map(function (kind, i) {
       return { kind: kind, x: cfg.door.x, z: cfg.door.z, tx: cfg.door.x, tz: cfg.door.z,
                state: "wait", until: 0.5 + i * 4.5, face: 1, seed: i * 17.3 + cfg.door.x };
@@ -955,10 +961,10 @@
     }
 
     function drawMon(ctx, m, t) {
-      const img = sheets[m.kind];
+      const K = KINDS[m.kind], img = K.img;
       if (!img.complete || !img.naturalWidth || m.state === "wait") { return; }
       const foot = proj(m.x, 0, m.z), head = proj(m.x, HEIGHT, m.z);
-      const scale = Math.max(0.35, (foot.y - head.y) / 17);
+      const scale = Math.max(0.08, (foot.y - head.y) / BODY);
       let row = ROWS[m.state === "walk" ? "walk" : m.state === "attack" ? "attack" : "idle"];
       let n = Math.floor(t * (m.state === "walk" ? 10 : 7) + m.seed) % row[1];
       if (m.state === "dying") { row = ROWS.death; n = Math.min(row[1] - 1, Math.floor((t - m.until) * 6)); }
@@ -966,10 +972,10 @@
       ctx.save();
       if (m.state === "emerge") { ctx.globalAlpha = Math.max(0, 1 - (m.until - t) / 1.2); }
       ctx.fillStyle = "rgba(0,0,0,0.35)";
-      ctx.beginPath(); ctx.ellipse(foot.x, foot.y, 6 * scale, 1.8 * scale, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(foot.x, foot.y, 22 * scale, 6 * scale, 0, 0, Math.PI * 2); ctx.fill();
       ctx.translate(Math.round(foot.x), Math.round(foot.y));
       ctx.scale(m.face, 1);
-      ctx.drawImage(img, n * FW, row[0] * FH, FW, FH, -CX * scale, -FEET * scale, FW * scale, FH * scale);
+      ctx.drawImage(img, n * K.fw, row[0] * K.fh, K.fw, K.fh, -K.cx * scale, -K.feet * scale, K.fw * scale, K.fh * scale);
       ctx.restore();
     }
 
@@ -1734,11 +1740,11 @@
     canvas.width = W;
     canvas.height = H;
     canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", "Cryo bay: an aisle of stasis pods, most empty, two failed, one still sealed");
+    canvas.setAttribute("aria-label", "Cryo bay: an aisle of stasis pods with the crew asleep inside, two failed, one still active");
     wrap.appendChild(canvas);
 
     const reads = el("div", "rx-reads");
-    [["STASIS PODS", "12", ""], ["EMPTY", "9", ""], ["FAILED", "2", "crit"],
+    [["STASIS PODS", "12", ""], ["SLEEPERS", "9", ""], ["FAILED", "2", "crit"],
      ["SEALED", "POD 07", "warn"], ["POD 07 VITALS", "INTERMITTENT", "crit"], ["BAY POWER", "RESERVE 37%", "warn"]].forEach(function (r) {
       const d = el("div", "rx-read " + r[2]);
       d.appendChild(el("span", "rx-l", r[0]));
@@ -1764,6 +1770,34 @@
     // pixels and its size (assets/fx/fire.png, 25x51 frames). Put out by
     // bridge fire suppression, after which the pods just smoke.
     const POD_FIRES = [{ x: 88, y: 85, s: 0.48, n: 3 }, { x: 160, y: 82, s: 0.4, n: 10 }];
+    // The crew, asleep in their pods (Craftpix prototype character,
+    // tinted cold blue: assets/life_support/sleepers.png, 2 frames of
+    // 38x69: standing, slumped). x/foot/h = pod centre, floor of the pod
+    // and inside height in image pixels. Pod 07 is alive and drifts
+    // gently; 03 and 10 failed, so their sleepers are slumped.
+    const sleepImg = sceneImage("assets/life_support/sleepers.png");
+    const SLEEPERS = [
+      { n: 1, x: 44, foot: 102, h: 42 }, { n: 2, x: 70, foot: 91, h: 29 }, { n: 3, x: 84, foot: 86, h: 22, dead: true },
+      { n: 4, x: 92, foot: 82.5, h: 18 }, { n: 5, x: 98, foot: 80, h: 15 }, { n: 6, x: 102, foot: 78.5, h: 13 },
+      { n: 7, x: 212.5, foot: 102, h: 42, live: true }, { n: 8, x: 186, foot: 91, h: 29 }, { n: 9, x: 172.5, foot: 86, h: 22 },
+      { n: 10, x: 164, foot: 82.5, h: 18, dead: true }, { n: 11, x: 158, foot: 80, h: 15 }, { n: 12, x: 154, foot: 78.5, h: 13 }
+    ];
+    function drawSleepers(t) {
+      if (!sleepImg.complete || !sleepImg.naturalWidth) { return; }
+      SLEEPERS.forEach(function (S) {
+        const scale = S.h * 0.82 / 69;
+        const bob = S.live ? Math.sin(t * 0.9) * 1.2 : 0;
+        ctx.save();
+        ctx.globalAlpha = S.live ? 0.85 : S.dead ? 0.6 : 0.5;           // seen through frosted glass
+        // pods 7 to 12 line the right wall: mirror those sleepers so the
+        // whole crew faces into the aisle
+        ctx.translate(S.x, 0);
+        if (S.n >= 7) { ctx.scale(-1, 1); }
+        ctx.drawImage(sleepImg, S.dead ? 38 : 0, 0, 38, 69,
+                      -(S.dead ? 17.5 : 24) * scale, S.foot - 2 - 68 * scale + bob, 38 * scale, 69 * scale);
+        ctx.restore();
+      });
+    }
     const fireImg = sceneImage("assets/fx/fire.png");
     let fireOut = false, fireAt = -1, puffs = [];
     let fog = [];
@@ -1845,6 +1879,7 @@
       const t = frame / 60;
       ctx.fillStyle = "#05080d"; ctx.fillRect(0, 0, W, H);
       if (bg.complete && bg.naturalWidth) { ctx.drawImage(bg, 0, 0, W, H); }
+      drawSleepers(t);
       effects(t);
       if (!reduce && frame % 4 === 0) { spawnFog(false); }
       drawFog(t);

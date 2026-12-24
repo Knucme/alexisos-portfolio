@@ -38,15 +38,21 @@ Bridge metal (bridge/tex_plate.jpg, bridge/tex_steel.jpg)
   Studios. CC0 / public domain.
 
 Warp incursion on the Quarantine and Bunks B cameras
-  (aft_cargo/q_portal.png, q_ritual.png, deck4/bb_ritual.png, mon_*.png)
+  (aft_cargo/q_portal.png, q_ritual.png, deck4/bb_ritual.png, gorgon_*.png)
   q_portal.png   rendered from a port of the Fire Forcefield shader in the
                  BinbunVFX fire effects pack.        LICENSE: TO CONFIRM
   q_ritual.png   circle from "Ritual Circles and Occult Symbols".
                                                       LICENSE: TO CONFIRM
-  mon_demon.png, mon_blood.png
-                 Demon_A and Blood Monster_A from Tiny RPG Character Asset
-                 Pack 02 (free demo).                 LICENSE: TO CONFIRM
+  gorgon_1.png, gorgon_2.png, gorgon_3.png
+                 Free Gorgon Pixel Art Character Sprite Sheets by Craftpix
+                 (craftpix.net). Craftpix license: free for personal and
+                 commercial projects, no redistribution of the original files.
 
 Room fires (fx/fire.png)
   "Fire" from the Free Pixel Effects Pack by Davit Masia and CodeManu.
   Public domain.
+
+Cryo pod sleepers (life_support/sleepers.png)
+  Free Pixel Art Prototype Character Sprites by Craftpix (craftpix.net),
+  recoloured. Craftpix license: free for personal and commercial projects,
+  no redistribution of the original files.
