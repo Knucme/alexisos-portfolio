@@ -124,6 +124,250 @@
     return canvas._seen || canvas._waits > 1800;
   }
 
+  /* ---------- Cockpit pieces (bridge) ---------- */
+  // Overhead panel: rows of tiny status lights, a few blinking, plus
+  // labelled breaker switches. Purely decorative.
+  function overhead(rand) {
+    const o = el("div", "ck-over");
+    for (let r = 0; r < 3; r++) {
+      const row = el("div", "ck-ledrow");
+      for (let i = 0; i < 34; i++) {
+        const k = rand();
+        const led = el("span", "ck-led " + (k < 0.45 ? "red" : k < 0.65 ? "amber" : k < 0.78 ? "green" : "off"));
+        if (rand() < 0.22) { led.classList.add("blink"); led.style.animationDelay = (rand() * 3).toFixed(2) + "s"; }
+        row.appendChild(led);
+      }
+      o.appendChild(row);
+    }
+    const brk = el("div", "ck-breakers");
+    ["APU", "BLEED", "HYD A", "HYD B", "FUEL X", "ANTI ICE", "PITOT", "CABIN", "EMER"].forEach(function (t) {
+      const b = el("span", "ck-brk" + (rand() < 0.3 ? " pop" : ""));
+      b.appendChild(el("span", "ck-brk-cap"));
+      b.appendChild(el("span", "ck-brk-t", t));
+      brk.appendChild(b);
+    });
+    o.appendChild(brk);
+    return o;
+  }
+
+  // Foreground throttle unit in SVG, like an airliner quadrant: a grey
+  // housing with a slotted top plate, a big half round trim wheel on the
+  // outer side (ribs and white index marks), and the lever: a thick curved
+  // gunmetal arm out of the slot, a reverse thrust tab, and a black block
+  // cap seen slightly from above. mirror flips it for the right side.
+  function throttleLever(mirror) {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 220 320");
+    svg.setAttribute("class", "ck-lever-svg");
+    const id = "tl" + Math.random().toString(36).slice(2, 7);
+    function n(tag, at, parent) {
+      const e = document.createElementNS(NS, tag);
+      Object.keys(at).forEach(function (k) { e.setAttribute(k, at[k]); });
+      (parent || svg).appendChild(e);
+      return e;
+    }
+    const defs = n("defs", {});
+    function lin(gid, x2, y2, stops) {
+      const gr = n("linearGradient", { id: id + gid, x1: 0, y1: 0, x2: x2, y2: y2 }, defs);
+      stops.forEach(function (st) { n("stop", { offset: st[0], "stop-color": st[1] }, gr); });
+    }
+    lin("arm", 1, 0, [[0, "#0c0d10"], [0.35, "#3d4248"], [0.5, "#5d636b"], [0.65, "#2a2e33"], [1, "#08090b"]]);
+    lin("cap", 0, 1, [[0, "#26292e"], [0.5, "#121418"], [1, "#040506"]]);
+    lin("ctop", 0, 1, [[0, "#4a4f56"], [1, "#24272c"]]);
+    lin("house", 0, 1, [[0, "#3a3f46"], [0.25, "#262a30"], [1, "#0b0c0f"]]);
+    lin("plate", 0, 1, [[0, "#4b5058"], [1, "#2b2f35"]]);
+    lin("wheel", 1, 0, [[0, "#0a0b0d"], [0.4, "#2e3238"], [0.6, "#3c4148"], [1, "#0e1013"]]);
+    const g = n("g", mirror ? { transform: "translate(220,0) scale(-1,1)" } : {});
+
+    // housing: top plate (seen from above) and front face
+    n("path", { d: "M 70 200 L 210 200 L 200 176 L 80 176 Z", fill: "url(#" + id + "plate)" }, g);
+    n("path", { d: "M 70 200 L 210 200 L 214 320 L 62 320 Z", fill: "url(#" + id + "house)" }, g);
+    n("path", { d: "M 70 200 L 210 200", stroke: "rgba(255,255,255,0.25)", "stroke-width": 1.5 }, g);
+    // slot in the top plate, with brush seal
+    n("rect", { x: 128, y: 180, width: 22, height: 16, rx: 3, fill: "#050506" }, g);
+    n("path", { d: "M 130 188 L 148 188", stroke: "#1b1d21", "stroke-width": 3, "stroke-dasharray": "2 1" }, g);
+    // small panel details on the housing front
+    n("rect", { x: 92, y: 232, width: 30, height: 8, rx: 2, fill: "#0a0b0d" }, g);
+    n("rect", { x: 160, y: 232, width: 30, height: 8, rx: 2, fill: "#0a0b0d" }, g);
+    n("rect", { x: 96, y: 234, width: 8, height: 4, fill: "#ff9a2e", opacity: 0.85 }, g);
+    n("circle", { cx: 100, cy: 270, r: 6, fill: "#15171a", stroke: "#000" }, g);
+    n("circle", { cx: 182, cy: 270, r: 6, fill: "#15171a", stroke: "#000" }, g);
+
+    // half round trim wheel on the outer side, standing above the housing
+    const cx = 50, cy = 196, R = 64, RX = 26;
+    n("ellipse", { cx: cx, cy: cy, rx: RX, ry: R, fill: "url(#" + id + "wheel)", stroke: "#000", "stroke-width": 1.5 }, g);
+    for (let i = -10; i <= 10; i++) {                         // ribs round the rim
+      const yy = cy + Math.sin(i / 10 * Math.PI / 2) * (R - 2);
+      const half = (RX - 1) * Math.cos(i / 10 * Math.PI / 2);
+      n("line", { x1: cx - half, y1: yy, x2: cx + half, y2: yy, stroke: "#08090b", "stroke-width": 1.4 }, g);
+    }
+    n("path", { d: "M " + (cx + 5) + " " + (cy - R + 6) + " Q " + (cx + 12) + " " + cy + " " + (cx + 5) + " " + (cy + R - 6), stroke: "#e8e6dc", "stroke-width": 2.5, fill: "none" }, g);
+    [-0.5, 0, 0.5].forEach(function (k) {                    // white index ticks
+      const yy = cy + k * (R - 10);
+      n("line", { x1: cx - 2, y1: yy, x2: cx + 10, y2: yy, stroke: "#e8e6dc", "stroke-width": 2 }, g);
+    });
+    n("path", { d: "M " + (cx - RX - 6) + " " + (cy + 24) + " L " + (cx + RX + 20) + " " + (cy + 24) + " L " + (cx + RX + 24) + " 320 L " + (cx - RX - 10) + " 320 Z",
+                fill: "url(#" + id + "house)" }, g);                                                       // wheel well
+
+    // lever arm out of the slot, curving forward toward the top
+    n("path", { d: "M 128 190 C 126 150, 122 110, 128 70 L 152 70 C 148 110, 152 150, 150 190 Z", fill: "url(#" + id + "arm)" }, g);
+    n("path", { d: "M 136 186 C 134 150, 132 110, 136 76", stroke: "rgba(255,255,255,0.18)", "stroke-width": 2, fill: "none" }, g);
+    // reverse thrust tab
+    n("path", { d: "M 148 128 L 168 124 Q 174 128 168 136 L 148 138 Z", fill: "#16181c", stroke: "#000", "stroke-width": 1 }, g);
+    // block cap: top face then front face
+    n("path", { d: "M 92 30 L 188 30 L 180 12 Q 178 8 172 8 L 108 8 Q 102 8 100 12 Z", fill: "url(#" + id + "ctop)" }, g);
+    n("rect", { x: 90, y: 30, width: 100, height: 48, rx: 8, fill: "url(#" + id + "cap)", stroke: "#000", "stroke-width": 1.5 }, g);
+    n("path", { d: "M 96 32 L 184 32", stroke: "rgba(255,255,255,0.22)", "stroke-width": 1.5 }, g);
+    n("rect", { x: 136, y: 40, width: 8, height: 3, rx: 1, fill: "#e8e6dc" }, g);
+    n("rect", { x: 139, y: 46, width: 2, height: 10, fill: "#e8e6dc", opacity: 0.8 }, g);
+    n("rect", { x: 126, y: 78, width: 28, height: 7, fill: "rgba(0,0,0,0.55)" }, g);
+    return svg;
+  }
+
+  // Side window: more starfield wrapping round the cockpit
+  function sideWindow(side, rand) {
+    const w = el("div", "ck-sidewin " + side);
+    const glass = el("div", "ck-sidewin-glass");
+    for (let i = 0; i < 26; i++) {
+      const st = el("span", "ck-star");
+      st.style.left = (rand() * 100).toFixed(1) + "%";
+      st.style.top = (rand() * 100).toFixed(1) + "%";
+      st.style.opacity = (0.3 + rand() * 0.7).toFixed(2);
+      if (rand() < 0.3) { st.classList.add("tw"); st.style.animationDelay = (rand() * 3).toFixed(2) + "s"; }
+      glass.appendChild(st);
+    }
+    w.appendChild(glass);
+    return w;
+  }
+
+  // Analog gauge drawn in SVG: steel bezel, black face, white ticks, a
+  // glowing needle that trembles a little, and a glass highlight.
+  function dial(label, value, unit, warn) {
+    const NS = "http://www.w3.org/2000/svg";
+    const w = el("div", "ck-dial" + (warn ? " warn" : ""));
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    function n(tag, at, parent) {
+      const e = document.createElementNS(NS, tag);
+      Object.keys(at).forEach(function (k) { e.setAttribute(k, at[k]); });
+      (parent || svg).appendChild(e);
+      return e;
+    }
+    const id = "g" + Math.random().toString(36).slice(2, 8);
+    const defs = n("defs", {});
+    const bz = n("radialGradient", { id: id + "b", cx: "35%", cy: "30%", r: "75%" }, defs);
+    n("stop", { offset: "0", "stop-color": "#8a9099" }, bz);
+    n("stop", { offset: "0.55", "stop-color": "#3a3f46" }, bz);
+    n("stop", { offset: "1", "stop-color": "#121418" }, bz);
+    const fc = n("radialGradient", { id: id + "f", cx: "50%", cy: "45%", r: "60%" }, defs);
+    n("stop", { offset: "0", "stop-color": "#1b1f24" }, fc);
+    n("stop", { offset: "1", "stop-color": "#07080a" }, fc);
+    n("circle", { cx: 50, cy: 50, r: 48, fill: "url(#" + id + "b)" });
+    n("circle", { cx: 50, cy: 50, r: 41, fill: "url(#" + id + "f)", stroke: "#000", "stroke-width": 1.5 });
+    // ticks over a 240 degree sweep
+    for (let i = 0; i <= 40; i++) {
+      const a = (-120 + i * 6) * Math.PI / 180, major = i % 5 === 0;
+      const r1 = major ? 30 : 34, r2 = 38;
+      n("line", { x1: 50 + Math.sin(a) * r1, y1: 50 - Math.cos(a) * r1, x2: 50 + Math.sin(a) * r2, y2: 50 - Math.cos(a) * r2,
+                  stroke: i > 32 ? "#ff4a30" : "#d9dde0", "stroke-width": major ? 1.8 : 0.8, opacity: major ? 0.95 : 0.6 });
+    }
+    n("text", { x: 50, y: 66, "text-anchor": "middle", class: "ck-dial-unit" }).textContent = unit;
+    const needle = n("g", { class: "ck-needle" });
+    needle.style.transform = "rotate(" + (-120 + value * 240) + "deg)";
+    needle.style.animationDelay = (Math.random() * 2).toFixed(2) + "s";
+    n("polygon", { points: "48.8,52 51.2,52 50.4,15 49.6,15", fill: warn ? "#ff5a3c" : "#f2f0e6" }, needle);
+    n("circle", { cx: 50, cy: 50, r: 4.5, fill: "#2a2e34", stroke: "#000", "stroke-width": 1 });
+    n("path", { d: "M 18 38 A 34 34 0 0 1 70 16", stroke: "rgba(255,255,255,0.18)", "stroke-width": 5, fill: "none", "stroke-linecap": "round" });
+    w.appendChild(svg);
+    w.appendChild(el("div", "ck-dial-l", label));
+    return w;
+  }
+
+  // Multi function display: a small phosphor screen with a live drawing.
+  function mfd(title, drawFn) {
+    const W = 200, H = 150;
+    const box = el("div", "ck-mfd");
+    const c = el("canvas", "ck-mfd-c");
+    c.width = W; c.height = H;
+    c.setAttribute("role", "img");
+    c.setAttribute("aria-label", title + " display");
+    box.appendChild(c);
+    const btns = el("div", "ck-mfd-keys");
+    for (let i = 0; i < 5; i++) { btns.appendChild(el("span", "ck-mfd-key")); }
+    box.appendChild(btns);
+    const ctx = c.getContext && c.getContext("2d");
+    if (!ctx) { return box; }
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let f = 0, raf = 0;
+    function frame() {
+      if (gone(c)) { cancelAnimationFrame(raf); return; }
+      const t = f / 60;
+      ctx.fillStyle = "#020806"; ctx.fillRect(0, 0, W, H);
+      drawFn(ctx, t, W, H);
+      ctx.fillStyle = "rgba(0,0,0,0.18)";                       // scanlines
+      for (let y = 0; y < H; y += 3) { ctx.fillRect(0, y, W, 1); }
+      ctx.font = "9px \"IBM Plex Mono\", monospace"; ctx.fillStyle = "rgba(120,255,220,0.8)";
+      ctx.fillText(title, 6, 11);
+      f++;
+      if (!reduce) { raf = requestAnimationFrame(frame); }
+    }
+    frame();
+    return box;
+  }
+
+  // Attitude indicator: horizon rolling gently (the ship is adrift)
+  function drawAttitude(ctx, t, W, H) {
+    const cx = W / 2, cy = H / 2 + 4, roll = Math.sin(t * 0.35) * 0.35, pitch = Math.sin(t * 0.22) * 12;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, 58, 0, Math.PI * 2); ctx.clip();
+    ctx.translate(cx, cy); ctx.rotate(roll); ctx.translate(0, pitch);
+    ctx.fillStyle = "#06343a"; ctx.fillRect(-120, -120, 240, 120);      // sky
+    ctx.fillStyle = "#2a1a0c"; ctx.fillRect(-120, 0, 240, 120);         // ground
+    ctx.strokeStyle = "rgba(160,255,230,0.9)"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-120, 0); ctx.lineTo(120, 0); ctx.stroke();
+    ctx.font = "8px \"IBM Plex Mono\", monospace"; ctx.fillStyle = "rgba(160,255,230,0.8)";
+    for (let p = -30; p <= 30; p += 10) {
+      if (!p) { continue; }
+      const y = -p * 1.6, w = p % 20 ? 12 : 22;
+      ctx.beginPath(); ctx.moveTo(-w, y); ctx.lineTo(w, y); ctx.stroke();
+      ctx.fillText(String(Math.abs(p)), w + 3, y + 3);
+    }
+    ctx.restore();
+    ctx.strokeStyle = "#ffcc33"; ctx.lineWidth = 2;                      // aircraft symbol
+    ctx.beginPath(); ctx.moveTo(cx - 30, cy); ctx.lineTo(cx - 10, cy); ctx.lineTo(cx - 5, cy + 5);
+    ctx.moveTo(cx + 30, cy); ctx.lineTo(cx + 10, cy); ctx.lineTo(cx + 5, cy + 5); ctx.stroke();
+    ctx.strokeStyle = "rgba(160,255,230,0.7)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, 58, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = "9px \"IBM Plex Mono\", monospace"; ctx.fillStyle = "rgba(160,255,230,0.85)";
+    ctx.fillText("HDG " + String(271 + Math.round(Math.sin(t * 0.2) * 3)).padStart(3, "0"), W - 56, 11);
+    ctx.fillStyle = "#ff5a3c"; ctx.fillText("ADRIFT", 6, H - 6);
+  }
+
+  // Nav display: compass rose, sweep, the planet and the warp rift ahead
+  function drawNav(ctx, t, W, H) {
+    const cx = W / 2, cy = H - 18, R = 110;
+    ctx.strokeStyle = "rgba(90,255,170,0.35)"; ctx.lineWidth = 1;
+    [0.33, 0.66, 1].forEach(function (k) { ctx.beginPath(); ctx.arc(cx, cy, R * k, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); });
+    for (let a = -60; a <= 60; a += 10) {
+      const r = a * Math.PI / 180;
+      ctx.beginPath(); ctx.moveTo(cx + Math.sin(r) * (R - 5), cy - Math.cos(r) * (R - 5));
+      ctx.lineTo(cx + Math.sin(r) * R, cy - Math.cos(r) * R); ctx.stroke();
+    }
+    const sw = (Math.sin(t * 0.8) * 60) * Math.PI / 180;                 // sweep
+    ctx.strokeStyle = "rgba(90,255,170,0.55)";
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.sin(sw) * R, cy - Math.cos(sw) * R); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,0,200,0.7)"; ctx.setLineDash([4, 3]);   // plotted route
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 20, cy - 60); ctx.lineTo(cx + 8, cy - 104); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(170,140,255,0.9)"; ctx.beginPath(); ctx.arc(cx - 50, cy - 70, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = (Math.floor(t * 2) % 2) ? "#ff3a3a" : "rgba(255,58,58,0.4)";
+    ctx.beginPath(); ctx.arc(cx + 8, cy - 100, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffcc33"; ctx.beginPath(); ctx.moveTo(cx, cy - 8); ctx.lineTo(cx - 6, cy + 4); ctx.lineTo(cx + 6, cy + 4); ctx.closePath(); ctx.fill();
+    ctx.font = "8px \"IBM Plex Mono\", monospace"; ctx.fillStyle = "rgba(170,140,255,0.9)"; ctx.fillText("PLANET", cx - 74, cy - 80);
+    ctx.fillStyle = "#ff6a6a"; ctx.fillText("RIFT", cx + 16, cy - 100);
+    ctx.fillStyle = "rgba(90,255,170,0.85)"; ctx.fillText("RNG 40", W - 44, 11);
+  }
+
   /* ---------- BRIDGE WINDOW ----------
      A small pixel canvas (320x110) scaled up crisply. fps on PLANET and
      RIFT sets how fast each one turns.
@@ -166,18 +410,18 @@
     }
 
     function frame() {
-      // window strut: one slanted center mullion and a top rail, with bolts
+      // window frame: two pillars, like a cockpit windshield and a top rail, with bolts
       ctx.fillStyle = "#0d1016";
       ctx.fillRect(0, 0, W, 4);
-      [[252, 244]].forEach(function (m) {
+      [[126, 122], [232, 236]].forEach(function (m) {
         ctx.beginPath(); ctx.moveTo(m[0] - 3, 0); ctx.lineTo(m[0] + 3, 0); ctx.lineTo(m[1] + 3, H); ctx.lineTo(m[1] - 3, H); ctx.closePath(); ctx.fill();
       });
       ctx.fillStyle = "#2a303b";
-      [[252, 244]].forEach(function (m) {
+      [[126, 122], [232, 236]].forEach(function (m) {
         for (let k = 1; k < 5; k++) { const t = k / 5; ctx.fillRect(Math.round(m[0] + (m[1] - m[0]) * t) - 1, Math.round(H * t), 2, 2); }
       });
       ctx.fillStyle = "rgba(255,255,255,0.05)";                      // faint glare on the glass
-      ctx.beginPath(); ctx.moveTo(270, 0); ctx.lineTo(282, 0); ctx.lineTo(262, H); ctx.lineTo(255, H); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(176, 0); ctx.lineTo(186, 0); ctx.lineTo(170, H); ctx.lineTo(164, H); ctx.closePath(); ctx.fill();
     }
 
     let n = 0, raf = 0;
@@ -318,36 +562,52 @@
       panel.classList.add("bp-won");
       setTimeout(done, 2600);
     }
-    panel.appendChild(cautionWrap);
+    // ---------- Cockpit layout ----------
+    //   overhead panel      rows of small status LEDs and breaker switches
+    //   windshield          the space view (viewport) with two frame pillars
+    //   glareshield         red dot matrix readout + MASTER CAUTION lights
+    //   instrument panel    analog gauges either side of two live screens
+    //   pedestal            systems switches (GELLER lives here), throttle
+    //                       quadrant with the ENGINE RESTART lever, helm
+    panel.classList.add("cockpit");
+    panel.insertBefore(overhead(rand), shield);
 
-    // Control deck
-    const deck = el("div", "bp-top");
+    const glare = el("div", "ck-glare");
+    const dots = el("div", "ck-dotmatrix");
+    dots.appendChild(el("span", "ck-dotmatrix-text",
+      "VIGIL OF ASH    HULL " + (window.Ship ? Ship.hull() : 31) + "%    REACTOR STANDBY    VOX CH.9 SIGNAL UNKNOWN    AWAITING ENGINSEER    "));
+    glare.appendChild(dots);
+    glare.appendChild(cautionWrap);
+    panel.appendChild(glare);
 
-    const left = bay("POWER");
-    const gauges = el("div", "bp-row");
-    [["THRUST", 0.02], ["PWR BUS", 0.18], ["O2 PRESS", 0.41], ["HULL", 0.31]].forEach(function (g) {
-      gauges.appendChild(gauge(g[0], g[1]));
+    // Instrument panel
+    const inst = el("div", "ck-inst");
+    const gl = el("div", "ck-gauges");
+    [["THRUST", 0.02, "%"], ["PWR BUS", 0.18, "KV"], ["O2 PRESS", 0.41, "KPA"], ["HULL", 0.31, "%"]].forEach(function (g) {
+      gl.appendChild(dial(g[0], g[1], g[2]));
     });
-    left.appendChild(gauges);
-    const kL = el("div", "bp-row");
-    kL.appendChild(knobT("THROTTLE", -110, false, true));
-    kL.appendChild(knobT("BUS SEL", 30));
-    kL.appendChild(knobT("TRIM", -20, true));
-    left.appendChild(kL);
-    const rL = el("div", "bp-row bp-rockers");
-    ["PUMP 1", "PUMP 2", "SEAL 4", "HEAT"].forEach(function (t, i) { rL.appendChild(rocker(t, i === 2)); });
-    left.appendChild(rL);
-    deck.appendChild(left);
+    inst.appendChild(gl);
+    inst.appendChild(mfd("ADI", drawAttitude));
+    const gc = el("div", "ck-gauges center");
+    [["REACTOR", 0.04, "%"], ["CORE B", 0.91, "C"], ["COOLANT", 0.22, "BAR"]].forEach(function (g) {
+      gc.appendChild(dial(g[0], g[1], g[2], g[1] > 0.8));
+    });
+    inst.appendChild(gc);
+    inst.appendChild(mfd("NAV", drawNav));
+    const gr = el("div", "ck-gauges");
+    [["FIELD", 0, "%"], ["VOX", 0.23, "DB"], ["FUEL", 0.22, "%"], ["GRAV", 0.97, "G"]].forEach(function (g) {
+      gr.appendChild(dial(g[0], g[1], g[2], g[0] === "FIELD"));
+    });
+    inst.appendChild(gr);
+    panel.appendChild(inst);
 
-    const center = bay("SYSTEMS BUS", "center");
+    // Pedestal
+    const ped = el("div", "ck-ped");
+    const sysBox = el("div", "ck-sec");
+    sysBox.appendChild(el("div", "ck-sec-t", "SYSTEMS BUS"));
     const tg1 = el("div", "bp-row");
     ["MAIN", "AUX", "BUS A", "BUS B", "VENT", "AIRLK"].forEach(function (t, i) { tg1.appendChild(toggle(t, i === 1 || i === 3)); });
-    center.appendChild(tg1);
-    const kC = el("div", "bp-row");
-    kC.appendChild(knobT("REACTOR", -120, true, true));
-    kC.appendChild(knobT("COOLANT", 40));
-    kC.appendChild(knobT("FIELD", -60, false, true));
-    center.appendChild(kC);
+    sysBox.appendChild(tg1);
     const tg2 = el("div", "bp-row");
     ["SHLD 1", "SHLD 2", "GELLER", "LIGHTS", "GRAV", "DOORS"].forEach(function (t, i) {
       let sw = toggle(t, i === 3 || i === 4);
@@ -386,36 +646,46 @@
       }
       tg2.appendChild(sw);
     });
-    center.appendChild(tg2);
-    const strip = el("div", "bp-led");
-    strip.appendChild(el("span", "bp-led-text",
-      "VIGIL OF ASH    HULL " + (window.Ship ? Ship.hull() : 31) + "%    REACTOR STANDBY    VOX CH.9 SIGNAL UNKNOWN    AWAITING ENGINSEER    "));
-    center.appendChild(strip);
-    deck.appendChild(center);
+    sysBox.appendChild(tg2);
+    const kC = el("div", "bp-row");
+    kC.appendChild(knobT("REACTOR", -120, false, true));
+    kC.appendChild(knobT("COOLANT", 40));
+    kC.appendChild(knobT("FIELD", -60, false, true));
+    sysBox.appendChild(kC);
+    ped.appendChild(sysBox);
 
-    const right = bay("HELM");
-    const kR = el("div", "bp-row");
-    kR.appendChild(knobT("GAIN", -40));
-    kR.appendChild(knobT("FREQ", 110, true));
-    kR.appendChild(knobT("SQUELCH", 0));
-    right.appendChild(kR);
-    const ind = el("div", "bp-indicators");
-    [["VOX CH.9", "on"], ["XPDR", ""], ["BEACON", "on"], ["HELM LOCK", ""]].forEach(function (x) {
-      const i = el("div", "bp-ind " + x[1]);
-      i.appendChild(el("span", "bp-dot"));
-      i.appendChild(el("span", null, x[0]));
-      ind.appendChild(i);
+    // Throttle quadrant
+    const quad = el("div", "ck-sec ck-quad");
+    quad.appendChild(el("div", "ck-sec-t", "THROTTLE"));
+    const levers = el("div", "ck-levers");
+    // Thrust levers: a steel arm rising out of a slotted track, topped by
+    // a black T handle with the engine number. Detent marks beside the
+    // track. Click to push forward / pull back. Trim wheels either side.
+    function trimWheel() {
+      const w = el("span", "ck-trim");
+      w.setAttribute("aria-hidden", "true");
+      w.appendChild(el("span", "ck-trim-mark"));
+      return w;
+    }
+    levers.appendChild(trimWheel());
+    const marks = el("span", "ck-detents");
+    ["TO/GA", "CL", "", "IDLE"].forEach(function (m) { marks.appendChild(el("span", "ck-detent", m)); });
+    levers.appendChild(marks);
+    ["1", "2"].forEach(function (n) {
+      const lv = el("button", "ck-thr");
+      lv.type = "button";
+      lv.dataset.ctl = "throttle-" + n;
+      lv.setAttribute("aria-label", "Thrust lever " + n);
+      lv.appendChild(el("span", "ck-thr-slot"));
+      const arm = el("span", "ck-thr-arm");
+      const handle = el("span", "ck-thr-handle");
+      handle.appendChild(el("span", "ck-thr-num", n));
+      arm.appendChild(handle);
+      lv.appendChild(arm);
+      lv.appendChild(el("span", "bp-tag", "THR " + n));
+      lv.addEventListener("click", function (e) { e.stopPropagation(); lv.classList.toggle("fwd"); });
+      levers.appendChild(lv);
     });
-    right.appendChild(ind);
-    const helm = el("div", "bp-row");
-    const stick = el("div", "bp-stick");
-    stick.appendChild(el("div", "bp-stick-base"));
-    stick.appendChild(el("div", "bp-stick-top"));
-    helm.appendChild(stick);
-    const tgR = el("div", "bp-row");
-    ["RCS", "GEAR"].forEach(function (t) { tgR.appendChild(toggle(t, false)); });
-    helm.appendChild(tgR);
-    // Big red engine restart lever
     const engOn = window.Ship && Ship.isRepaired("engines");
     const rl = el("button", "bp-biglever" + (engOn ? " pulled locked" : ""));
     rl.type = "button";
@@ -425,11 +695,77 @@
     rl.appendChild(el("span", "bp-biglever-handle"));
     rl.appendChild(el("span", "bp-tag", engOn ? "ENGINES ON" : "ENGINE RESTART"));
     rl.addEventListener("click", function (e) { e.stopPropagation(); engineRestart(rl); });
-    helm.appendChild(rl);
-    right.appendChild(helm);
-    deck.appendChild(right);
+    levers.appendChild(rl);
+    levers.appendChild(trimWheel());
+    quad.appendChild(levers);
+    const reads = el("div", "ck-reads");
+    [["BRG", "271.4"], ["RNG", "0.00"], ["VEL", "0.000"], ["T+", "1207D"]].forEach(function (r) {
+      const dd = el("div", "bp-read");
+      dd.appendChild(el("span", "bp-read-l", r[0]));
+      dd.appendChild(el("span", "bp-read-v", r[1]));
+      reads.appendChild(dd);
+    });
+    quad.appendChild(reads);
+    ped.appendChild(quad);
 
-    panel.appendChild(deck);
+    // Helm and vox
+    const helmBox = el("div", "ck-sec");
+    helmBox.appendChild(el("div", "ck-sec-t", "HELM / VOX"));
+    const kR = el("div", "bp-row");
+    kR.appendChild(knobT("GAIN", -40));
+    kR.appendChild(knobT("FREQ", 110));
+    kR.appendChild(knobT("SQUELCH", 0));
+    helmBox.appendChild(kR);
+    const ind = el("div", "bp-indicators");
+    [["VOX CH.9", "on"], ["XPDR", ""], ["BEACON", "on"], ["HELM LOCK", ""]].forEach(function (x) {
+      const i = el("div", "bp-ind " + x[1]);
+      i.appendChild(el("span", "bp-dot"));
+      i.appendChild(el("span", null, x[0]));
+      ind.appendChild(i);
+    });
+    helmBox.appendChild(ind);
+    const tgR = el("div", "bp-row");
+    ["RCS", "GEAR", "NAV LT", "STROBE"].forEach(function (t, i) { tgR.appendChild(toggle(t, i === 2)); });
+    helmBox.appendChild(tgR);
+    ped.appendChild(helmBox);
+
+    /* ---------- First person cockpit perspective ----------
+       Everything is rearranged into a 3D scene, as if sitting in the
+       pilot's seat: the overhead panel tilts down above you, side windows
+       wrap around, the instrument panel faces you with the helm and
+       systems consoles angled in at either side, and the centre pedestal
+       (throttle quadrant and damage control) runs toward you between two
+       control yokes. Controls stay clickable. The angles live in
+       style.css under "COCKPIT PERSPECTIVE". */
+    const scene = el("div", "ck-scene");
+    const over = panel.querySelector(".ck-over");
+    const winrow = el("div", "ck-winrow");
+    winrow.appendChild(sideWindow("l", rand));
+    winrow.appendChild(shield);
+    winrow.appendChild(sideWindow("r", rand));
+    const dash = el("div", "ck-dash");
+    helmBox.classList.add("ck-side", "l");
+    sysBox.classList.add("ck-side", "r");
+    dash.appendChild(helmBox);
+    dash.appendChild(inst);
+    dash.appendChild(sysBox);
+    const pedestal = el("div", "ck-pedestal");
+    pedestal.appendChild(quad);
+    scene.appendChild(over);
+    scene.appendChild(winrow);
+    scene.appendChild(glare);
+    scene.appendChild(dash);
+    scene.appendChild(pedestal);
+    // Thrust levers in the foreground, close to the seat, drawn like a
+    // real airliner throttle: a curved gunmetal arm out of a rubber boot,
+    // topped by a black block cap (see throttleLever()).
+    ["l", "r"].forEach(function (side) {
+      const y = el("div", "ck-yoke " + side);
+      y.setAttribute("aria-hidden", "true");
+      y.appendChild(throttleLever(side === "r"));
+      scene.appendChild(y);
+    });
+    panel.appendChild(scene);
 
     // Damage control: purge infested compartments, put out the fires.
     // Each opens its own window (Repairs.purge / Repairs.suppress in repair.js).
@@ -449,18 +785,7 @@
       b.addEventListener("click", function (e) { e.stopPropagation(); if (opts && opts.open) { opts.open(c[0]); } });
       dc.appendChild(b);
     });
-    panel.appendChild(dc);
-
-    // A thin bottom rail: readouts and just a few buttons
-    const rail = el("div", "bp-rail");
-    [["BRG", "271.4"], ["RNG", "0.00"], ["VEL", "0.000"], ["T+", "1207D"]].forEach(function (r) {
-      const d = el("div", "bp-read");
-      d.appendChild(el("span", "bp-read-l", r[0]));
-      d.appendChild(el("span", "bp-read-v", r[1]));
-      rail.appendChild(d);
-    });
-    ["ENGAGE", "RESET"].forEach(function (t) { rail.appendChild(key(t, "fnkey")); });
-    panel.appendChild(rail);
+    pedestal.appendChild(dc);
 
     return panel;
   }

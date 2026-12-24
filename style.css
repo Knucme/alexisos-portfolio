@@ -2097,3 +2097,342 @@ body.theme-retrowave:not(.red-alert):not(.green-mode) .emblem { filter: none; }
 .brief-tips { margin-top: 12px; font-size: 0.85em; color: var(--amber-dim); }
 .brief-start { display: block; margin: 12px auto 0; padding: 2px 18px; border: 1px solid var(--amber); }
 .brief-btn { margin-top: 8px; border: 1px solid var(--amber-dim); padding: 1px 10px; }
+
+/* =====================================================================
+   BRIDGE COCKPIT (areas.js bridge, panel.bp.cockpit)
+   Dark gunmetal, silkscreened white labels, backlit lights and glowing
+   instruments, like a real flight deck at night.
+   ===================================================================== */
+.bp.cockpit {
+  --ck-metal: #15181d;
+  --ck-label: #c9ced3;
+  padding: 0 14px 12px;
+  border-radius: 10px 10px 4px 4px;
+  color: var(--ck-label);
+  background:
+    linear-gradient(180deg, rgba(10, 12, 16, 0.55), rgba(4, 5, 8, 0.85)),
+    url("assets/bridge/tex_plate.jpg") 0 0 / 256px 256px, var(--ck-metal);
+}
+.bp.cockpit .bp-tag, .bp.cockpit .ck-sec-t, .bp.cockpit .bp-bay-title { color: var(--ck-label); font-size: 10px; letter-spacing: 0.12em; text-shadow: none; }
+
+/* overhead panel */
+.ck-over {
+  margin: 0 -14px 0; padding: 10px 18px 8px;
+  background: linear-gradient(180deg, #0b0c0f, #16191e);
+  border-bottom: 2px solid #000; border-radius: 10px 10px 0 0;
+  box-shadow: inset 0 -12px 20px rgba(0, 0, 0, 0.6);
+}
+.ck-ledrow { display: flex; justify-content: space-between; margin: 3px 4%; }
+.ck-led { width: 7px; height: 7px; border-radius: 50%; background: #2a1414; box-shadow: inset 0 1px 1px rgba(0,0,0,0.6); }
+.ck-led.red { background: #ff3a2a; box-shadow: 0 0 6px #ff3a2a, 0 0 12px rgba(255, 58, 42, 0.5); }
+.ck-led.amber { background: #ffb028; box-shadow: 0 0 6px #ffb028; }
+.ck-led.green { background: #3dff8a; box-shadow: 0 0 6px #3dff8a; }
+.ck-led.blink { animation: ck-blink 1.4s steps(2) infinite; }
+@keyframes ck-blink { 50% { opacity: 0.15; box-shadow: none; } }
+.ck-breakers { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
+.ck-brk { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ck-brk-cap { width: 12px; height: 9px; border-radius: 2px; background: linear-gradient(180deg, #2c3036, #0c0d10); border: 1px solid #000; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12); }
+.ck-brk.pop .ck-brk-cap { height: 12px; background: linear-gradient(180deg, #e8e8e8, #8a8a8a); }
+.ck-brk-t { font-size: 8px; letter-spacing: 0.1em; color: #8d949b; }
+
+/* windshield: heavy frame, dark */
+.bp.cockpit .bp-shield {
+  margin: 0 -14px 0; padding: 8px 8px 0;
+  background: linear-gradient(180deg, #0e1014, #050608);
+  clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%);
+}
+.bp.cockpit .bp-view { clip-path: polygon(0 0, 100% 0, 96.5% 100%, 3.5% 100%); }
+
+/* glareshield: curved lip with a red dot matrix display and caution lights */
+.ck-glare {
+  position: relative; margin: 0 -6px 12px; padding: 10px 12px 8px;
+  background: linear-gradient(180deg, #08090b, #121418 60%, #0a0b0e);
+  border-radius: 0 0 40% 40% / 0 0 22px 22px;
+  border-bottom: 2px solid #000;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6);
+}
+.ck-dotmatrix {
+  overflow: hidden; white-space: nowrap; margin: 0 auto 8px; max-width: 70%;
+  padding: 3px 0; color: #ff4a2a; font-size: 15px; letter-spacing: 0.25em;
+  text-shadow: 0 0 6px rgba(255, 74, 42, 0.9);
+  background: #070303 radial-gradient(circle, rgba(255, 60, 40, 0.10) 1px, transparent 1.5px) 0 0 / 4px 4px;
+  border: 1px solid #000; box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.9);
+}
+.ck-dotmatrix-text { display: inline-block; padding-left: 100%; animation: bp-marquee 22s linear infinite; }
+.bp.cockpit .bp-caution { background: none !important; border: 0 !important; box-shadow: none !important; padding: 14px 0 0; margin: 0; }
+.bp.cockpit .bp-caution .bp-bay-title { top: 0; left: 0; }
+/* annunciators: dark glass that lights from behind */
+.bp.cockpit .bp-ann {
+  background: #0d0e10; color: #3a3e44; border: 1px solid #000; border-radius: 2px;
+  font-size: 10px; letter-spacing: 0.08em; text-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 0 6px rgba(0, 0, 0, 0.9);
+}
+.bp.cockpit .bp-ann.ok { background: #07140b; color: #39d46e; text-shadow: 0 0 5px rgba(57, 212, 110, 0.7); }
+.bp.cockpit .bp-ann.damaged { background: #2a1900; color: #ffb028; text-shadow: 0 0 6px rgba(255, 176, 40, 0.9); box-shadow: inset 0 0 10px rgba(255, 150, 20, 0.35); }
+.bp.cockpit .bp-ann.offline { background: #2a0806; color: #ff4a30; text-shadow: 0 0 6px rgba(255, 74, 48, 0.9); box-shadow: inset 0 0 12px rgba(255, 50, 30, 0.45); animation: bp-warn 1s steps(2) infinite; }
+
+/* main instrument panel */
+.ck-inst {
+  display: grid; grid-template-columns: 1fr 1.25fr 0.8fr 1.25fr 1fr; gap: 10px; align-items: center;
+  padding: 12px 10px; margin-bottom: 12px;
+  background: linear-gradient(180deg, #101215, #0a0b0d);
+  border: 1px solid #000; border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 0 24px rgba(0, 0, 0, 0.8);
+}
+.ck-gauges { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ck-gauges.center { grid-template-columns: 1fr; }
+.ck-dial { display: flex; flex-direction: column; align-items: center; }
+.ck-dial svg { width: 100%; max-width: 74px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.8)); }
+.ck-dial-l { font-size: 9px; letter-spacing: 0.12em; color: var(--ck-label); margin-top: 2px; }
+.ck-dial-unit { font: 7px "IBM Plex Mono", monospace; fill: #8d949b; letter-spacing: 0.1em; }
+.ck-dial.warn .ck-dial-l { color: #ff5a3c; }
+.ck-needle { transform-origin: 50px 50px; transform-box: view-box; animation: ck-tremble 2.6s ease-in-out infinite; filter: drop-shadow(0 0 2px rgba(255, 240, 200, 0.6)); }
+@keyframes ck-tremble { 50% { translate: 0.4px 0; } }
+.ck-mfd { position: relative; padding: 8px 8px 18px; background: linear-gradient(180deg, #1e2126, #0c0d10); border: 1px solid #000; border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 3px 6px rgba(0,0,0,0.7); }
+.ck-mfd-c { display: block; width: 100%; height: auto; border: 2px solid #000; border-radius: 3px; image-rendering: auto; box-shadow: 0 0 14px rgba(60, 255, 200, 0.15); }
+.ck-mfd-keys { position: absolute; left: 10%; right: 10%; bottom: 4px; display: flex; justify-content: space-between; }
+.ck-mfd-key { width: 14%; height: 7px; background: linear-gradient(180deg, #3a3f46, #15181c); border: 1px solid #000; border-radius: 1px; }
+
+/* pedestal */
+.ck-ped { display: grid; grid-template-columns: 1.2fr 1fr 1.1fr; gap: 10px; margin-bottom: 4px; }
+.ck-sec {
+  position: relative; padding: 18px 10px 10px; display: flex; flex-direction: column; gap: 12px;
+  background: linear-gradient(180deg, rgba(14, 16, 20, 0.9), rgba(6, 7, 9, 0.95)), url("assets/bridge/tex_steel.jpg") 0 0 / 256px 256px;
+  border: 1px solid #000; border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 0 18px rgba(0, 0, 0, 0.8);
+}
+.ck-sec-t { position: absolute; top: 4px; left: 10px; }
+/* toggles: chrome bat handles on a hex nut */
+.bp.cockpit .bp-toggle { background: none; border: 0; }
+.bp.cockpit .bp-lever {
+  width: 14px; height: 30px; border-radius: 7px;
+  background: radial-gradient(circle at 50% 50%, #555b63 0 4px, #1b1d21 5px 7px, transparent 7.5px) 50% 100% / 14px 14px no-repeat,
+              linear-gradient(90deg, #6d737b, #e9edf0 45%, #8a9097 60%, #3d4248) 50% 0 / 5px 20px no-repeat;
+  box-shadow: none;
+}
+.bp.cockpit .bp-toggle.up .bp-lever {
+  background: radial-gradient(circle at 50% 50%, #555b63 0 4px, #1b1d21 5px 7px, transparent 7.5px) 50% 0 / 14px 14px no-repeat,
+              linear-gradient(90deg, #6d737b, #e9edf0 45%, #8a9097 60%, #3d4248) 50% 100% / 5px 20px no-repeat;
+}
+.bp.cockpit .bp-toggle.fault .bp-lever { box-shadow: 0 0 0 2px rgba(255, 60, 40, 0.75), 0 0 10px rgba(255, 60, 40, 0.6); border-radius: 4px; }
+/* knobs: black knurled caps with a white index line */
+.bp.cockpit .bp-knob {
+  width: 34px; height: 34px; border-radius: 50%;
+  background:
+    repeating-conic-gradient(#1a1c20 0 6deg, #2b2e33 6deg 12deg),
+    #1a1c20;
+  border: 2px solid #050607;
+  box-shadow: 0 0 0 3px #2a2d32, 0 3px 6px rgba(0, 0, 0, 0.8), inset 0 2px 3px rgba(255, 255, 255, 0.08);
+}
+.bp.cockpit .bp-knob.big { width: 42px; height: 42px; }
+.bp.cockpit .bp-knob::after { background: #f2f0e6; box-shadow: 0 0 3px rgba(255, 255, 255, 0.6); }
+.bp.cockpit .bp-indicators { gap: 5px; font-size: 10px; }
+.bp.cockpit .bp-ind { border: 1px solid #000; background: #0c0d10; color: var(--ck-label); letter-spacing: 0.08em; box-shadow: inset 0 0 6px rgba(0,0,0,0.8); }
+.bp.cockpit .bp-ind.on .bp-dot { background: #3dff8a; box-shadow: 0 0 6px #3dff8a; }
+.bp.cockpit .bp-dot { background: #142018; }
+/* throttle quadrant */
+.ck-levers { display: flex; justify-content: center; align-items: flex-end; gap: 18px; }
+.ck-thr { position: relative; width: 34px; height: 96px; background: none; border: 0; cursor: pointer; padding: 0; }
+.ck-thr-slot { position: absolute; left: 50%; top: 4px; height: 64px; width: 8px; margin-left: -4px; background: #050607; border: 1px solid #2a2d32; border-radius: 4px; }
+.ck-thr-handle { position: absolute; left: 50%; top: 46px; width: 30px; height: 16px; margin-left: -15px; border-radius: 4px;
+  background: linear-gradient(180deg, #3c4047, #121418); border: 1px solid #000; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 3px 4px rgba(0,0,0,0.7); transition: top 0.25s; }
+.ck-thr.fwd .ck-thr-handle { top: 4px; }
+.ck-thr .bp-tag { position: absolute; bottom: 0; left: 0; right: 0; }
+.bp.cockpit .bp-biglever-slot { background: #050607; border-color: #2a2d32; }
+.ck-reads { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.bp.cockpit .bp-read { font-size: 12px; background: #030503; }
+.bp.cockpit .bp-gmsg { text-align: center; }
+.bp.cockpit .bp-dc { margin-top: 10px; }
+@media (max-width: 860px) {
+  .ck-inst { grid-template-columns: 1fr 1fr; }
+  .ck-gauges.center { grid-template-columns: repeat(3, 1fr); grid-column: 1 / -1; }
+  .ck-ped { grid-template-columns: 1fr; }
+}
+.ck-levers { gap: 22px; }
+.ck-thr .bp-tag { white-space: nowrap; }
+.bp.cockpit .bp-biglever { width: 86px; }
+.bp.cockpit .bp-ann.damaged, .bp.cockpit .bp-ann.offline { font-weight: 600; }
+
+/* ---------- COCKPIT PERSPECTIVE (first person, from the pilot's seat) ----------
+   Tune the feel here: perspective = how deep it looks, the rotateX /
+   rotateY angles = how far each surface leans toward you. */
+.bp.cockpit { max-width: 1180px; overflow: hidden; padding: 0 0 0; }
+.ck-scene {
+  position: relative;
+  perspective: 1100px;
+  perspective-origin: 50% 38%;
+  padding: 0 0 60px;
+}
+.ck-scene > * { transform-style: preserve-3d; }
+/* overhead panel tips down toward you */
+.bp.cockpit .ck-over { margin: 0; transform: rotateX(-32deg); transform-origin: 50% 100%; border-radius: 0; }
+/* windshield with side windows wrapping round */
+.ck-winrow { display: grid; grid-template-columns: 0.32fr 1fr 0.32fr; align-items: stretch; margin-top: -6px; }
+.bp.cockpit .bp-shield { margin: 0; clip-path: none; padding: 8px 6px 0; }
+.bp.cockpit .bp-view { clip-path: polygon(0 0, 100% 0, 97% 100%, 3% 100%); }
+.ck-sidewin { padding: 8px 6px 0; background: linear-gradient(180deg, #0e1014, #050608); }
+.ck-sidewin.l { transform: rotateY(42deg); transform-origin: 100% 50%; }
+.ck-sidewin.r { transform: rotateY(-42deg); transform-origin: 0 50%; }
+.ck-sidewin-glass { position: relative; height: 100%; min-height: 120px; background: #03040a; overflow: hidden;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.9); }
+.ck-sidewin.l .ck-sidewin-glass { clip-path: polygon(0 8%, 100% 0, 100% 100%, 12% 86%); }
+.ck-sidewin.r .ck-sidewin-glass { clip-path: polygon(0 0, 100% 8%, 88% 86%, 0 100%); }
+.ck-star { position: absolute; width: 2px; height: 2px; background: #dfe6ff; }
+.ck-star.tw { animation: ck-blink 2.4s steps(2) infinite; }
+/* glareshield leans out over the panel */
+.bp.cockpit .ck-glare { margin: 0 8% 0; transform: rotateX(28deg); transform-origin: 50% 0; z-index: 2; }
+/* dash: side consoles angled in, instrument panel facing you */
+.ck-dash { display: grid; grid-template-columns: 0.34fr 1fr 0.34fr; align-items: start; margin-top: 6px; }
+.bp.cockpit .ck-inst { margin: 0; grid-template-columns: 1fr 1.3fr 0.7fr 1.3fr 1fr; gap: 6px; padding: 10px 8px; transform: rotateX(8deg); transform-origin: 50% 0; }
+.ck-side { min-height: 100%; }
+.ck-side.l { transform: rotateY(34deg); transform-origin: 100% 0; }
+.ck-side.r { transform: rotateY(-34deg); transform-origin: 0 0; }
+.ck-side .bp-row { flex-wrap: wrap; row-gap: 10px; }
+/* centre pedestal runs toward you */
+.ck-pedestal {
+  width: 52%; margin: 8px auto 0; display: grid; gap: 8px;
+  transform: rotateX(38deg); transform-origin: 50% 0;
+}
+.ck-pedestal .ck-quad { padding-bottom: 12px; }
+.ck-pedestal .bp-dc { margin: 0; grid-template-columns: 1fr 1fr; }
+/* control yokes in the foreground (decorative, clicks pass through) */
+.ck-yoke { position: absolute; bottom: -10px; width: 22%; height: 170px; pointer-events: none; z-index: 5; }
+.ck-yoke.l { left: 4%; }
+.ck-yoke.r { right: 4%; }
+.ck-yoke-col { position: absolute; left: 50%; bottom: 0; width: 26px; height: 120px; margin-left: -13px;
+  background: linear-gradient(90deg, #08090b, #2a2d33 45%, #0c0d10); border-radius: 6px 6px 0 0; box-shadow: 0 0 20px rgba(0,0,0,0.9); }
+.ck-yoke-grip { position: absolute; left: 6%; right: 6%; bottom: 104px; height: 46px;
+  border: 14px solid #15171b; border-top: 0; border-radius: 0 0 36px 36px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.85), inset 0 -3px 0 rgba(255, 255, 255, 0.06); }
+.ck-yoke-grip::before, .ck-yoke-grip::after { content: ""; position: absolute; top: -18px; width: 16px; height: 34px; background: #101215; border-radius: 6px; box-shadow: inset 2px 0 0 rgba(255,255,255,0.06); }
+.ck-yoke-grip::before { left: -15px; }
+.ck-yoke-grip::after { right: -15px; }
+/* small screens: flatten the 3D so everything stays readable */
+@media (max-width: 860px) {
+  .ck-scene { perspective: none; padding-bottom: 10px; }
+  .bp.cockpit .ck-over, .ck-sidewin, .bp.cockpit .ck-glare, .bp.cockpit .ck-inst, .ck-side, .ck-pedestal { transform: none !important; }
+  .ck-winrow { grid-template-columns: 1fr; }
+  .ck-sidewin, .ck-yoke { display: none; }
+  .ck-dash { grid-template-columns: 1fr; }
+  .ck-pedestal { width: 100%; }
+}
+/* perspective fixes: darker cabin, side consoles laid out in neat grids, yokes out of the way */
+.bp.cockpit { background: radial-gradient(ellipse at 50% 30%, #15181d 0%, #08090c 55%, #030304 100%); }
+.ck-dash { grid-template-columns: 0.4fr 1fr 0.4fr; }
+.ck-side { padding: 18px 8px 10px; gap: 10px; }
+.ck-side .bp-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; gap: 10px 4px; }
+.ck-side .bp-indicators { grid-template-columns: 1fr; }
+.ck-side .bp-tag { font-size: 9px; letter-spacing: 0.08em; white-space: nowrap; }
+.ck-yoke { width: 15%; height: 150px; bottom: -30px; }
+.ck-yoke.l { left: 1%; }
+.ck-yoke.r { right: 1%; }
+.ck-pedestal { width: 50%; }
+.ck-dash { padding: 0 22px; }
+.ck-side.l { transform: rotateY(28deg); }
+.ck-side.r { transform: rotateY(-28deg); }
+
+/* ---------- Thrust levers (throttle quadrant) ----------
+   Steel arm out of a slotted track, black T handle with the engine
+   number, detent marks, ridged trim wheels either side. */
+.ck-levers { align-items: flex-end; gap: 14px; padding: 4px 6px 0; }
+.ck-thr { position: relative; width: 52px; height: 150px; background: none; border: 0; cursor: pointer; padding: 0; }
+.ck-thr .ck-thr-slot {
+  position: absolute; left: 50%; bottom: 24px; top: auto; height: 100px; width: 10px; margin-left: -5px;
+  background: #030304; border: 1px solid #000; border-radius: 3px;
+  box-shadow: 0 0 0 3px #1f2227, inset 0 0 6px rgba(0, 0, 0, 1);
+}
+.ck-thr-arm {
+  position: absolute; left: 50%; bottom: 30px; width: 8px; height: 56px; margin-left: -4px;
+  background: linear-gradient(90deg, #5c6168, #e6e9ec 45%, #8a9097 60%, #2e3237);
+  border-radius: 3px; transition: height 0.3s ease;
+  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.6);
+}
+.ck-thr.fwd .ck-thr-arm { height: 98px; }
+.ck-thr .ck-thr-handle {
+  position: absolute; top: -24px; left: 50%; width: 50px; height: 26px; margin-left: -25px;
+  background: linear-gradient(180deg, #33373d 0%, #15171b 55%, #08090b 100%);
+  border: 1px solid #000; border-radius: 4px 4px 7px 7px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -3px 0 rgba(0, 0, 0, 0.6), 0 5px 8px rgba(0, 0, 0, 0.8);
+  transition: none;
+}
+.ck-thr .ck-thr-handle::before {               /* grip ridge on the front of the handle */
+  content: ""; position: absolute; left: 6px; right: 6px; bottom: 4px; height: 3px;
+  background: repeating-linear-gradient(90deg, #2c3036 0 2px, #0a0b0d 2px 4px); border-radius: 1px;
+}
+.ck-thr-num {
+  position: absolute; top: 2px; left: 0; right: 0; text-align: center;
+  font: 600 12px "IBM Plex Mono", monospace; color: #f2f0e6; letter-spacing: 0;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.35);
+}
+.ck-thr .bp-tag { position: absolute; bottom: 0; left: 0; right: 0; white-space: nowrap; }
+.ck-detents { display: flex; flex-direction: column; justify-content: space-between; height: 100px; margin-bottom: 24px; }
+.ck-detent { font-size: 8px; letter-spacing: 0.08em; color: #8d949b; border-top: 1px solid #5a6068; padding-top: 1px; min-width: 30px; }
+.ck-trim {
+  position: relative; width: 22px; height: 104px; margin-bottom: 22px; border-radius: 6px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,0.75), rgba(0,0,0,0) 30%, rgba(255,255,255,0.08) 50%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.75)),
+    repeating-linear-gradient(180deg, #2a2d33 0 3px, #0d0e11 3px 6px);
+  border: 1px solid #000; box-shadow: 0 0 0 3px #1a1c20, 0 4px 6px rgba(0, 0, 0, 0.7);
+  animation: ck-trim-roll 6s linear infinite;
+}
+.ck-trim-mark { position: absolute; left: 3px; right: 3px; top: 40%; height: 3px; background: #f2f0e6; box-shadow: 0 0 3px rgba(255,255,255,0.5); }
+@keyframes ck-trim-roll { to { background-position: 0 0, 0 60px; } }
+@media (prefers-reduced-motion: reduce) { .ck-trim { animation: none; } }
+/* engine restart lever in the same style, with a red T handle */
+.bp.cockpit .bp-biglever { width: 76px; height: 150px; }
+.bp.cockpit .bp-biglever-slot { top: auto; bottom: 24px; height: 100px; width: 10px; margin-left: -5px; background: #030304; border: 1px solid #000;
+  box-shadow: 0 0 0 3px #1f2227, inset 0 0 6px #000; border-radius: 3px; }
+.bp.cockpit .bp-biglever-handle {
+  top: 12px; width: 50px; height: 26px; margin-left: -25px; border-radius: 4px 4px 7px 7px;
+  background: linear-gradient(180deg, #ff6a4a 0%, #b8281a 55%, #6a1208 100%); border: 1px solid #2a0704;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 5px 8px rgba(0, 0, 0, 0.8), 0 0 10px rgba(255, 70, 40, 0.35);
+}
+.bp.cockpit .bp-biglever-handle::after {        /* the steel arm under the handle */
+  content: ""; position: absolute; left: 50%; top: 100%; width: 8px; height: 80px; margin-left: -4px;
+  background: linear-gradient(90deg, #5c6168, #e6e9ec 45%, #8a9097 60%, #2e3237); border-radius: 3px;
+}
+.bp.cockpit .bp-biglever.pulled .bp-biglever-handle { top: 58px; }
+.bp.cockpit .bp-biglever.pulled .bp-biglever-handle::after { height: 36px; }
+.bp.cockpit .bp-biglever.locked .bp-biglever-handle { background: linear-gradient(180deg, #5be07c 0%, #1f8a3e 55%, #0c4a1e 100%); border-color: #062a10; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 5px 8px rgba(0,0,0,0.8), 0 0 10px rgba(56, 255, 122, 0.4); }
+
+/* ---------- Foreground thrust handles (were the control yokes) ----------
+   Close to the seat, so big: steel arm, chunky black block handle with a
+   lighter top face carrying a letter, leaning toward you. */
+.ck-yoke { width: 12%; height: 230px; bottom: -36px; perspective: 600px; }
+.ck-yoke.l { left: 5%; }
+.ck-yoke.r { right: 5%; }
+.ck-yoke-col {
+  position: absolute; left: 50%; bottom: 0; width: 20px; height: 170px; margin-left: -10px;
+  background: linear-gradient(90deg, #3e4248, #d9dde1 42%, #8a9097 58%, #1e2125);
+  border-radius: 6px 6px 0 0; box-shadow: 4px 0 10px rgba(0, 0, 0, 0.8);
+}
+.ck-yoke-grip {
+  position: absolute; left: 50%; bottom: 150px; width: 96px; height: 64px; margin-left: -48px;
+  border: 0; border-radius: 10px 10px 14px 14px;
+  background: linear-gradient(180deg, #2a2d32 0%, #121418 40%, #050607 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), inset 0 -6px 10px rgba(0, 0, 0, 0.8), 0 12px 22px rgba(0, 0, 0, 0.9);
+  transform: rotateX(18deg); transform-origin: 50% 100%;
+}
+.ck-yoke-grip::before {                    /* ridged grip band across the front */
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 10px; height: 10px; top: auto; width: auto;
+  background: repeating-linear-gradient(90deg, #2a2e34 0 3px, #08090b 3px 6px); border-radius: 2px; box-shadow: none;
+}
+.ck-yoke-grip::after { content: none; }
+.ck-yoke-top {
+  position: absolute; left: 6px; right: 6px; top: 5px; height: 22px; border-radius: 6px;
+  background: linear-gradient(180deg, #3a3e44, #1c1f23); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  font: 600 16px "IBM Plex Mono", monospace; color: #f2f0e6; text-align: center; line-height: 22px;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.35);
+}
+
+/* foreground throttle levers (SVG, areas.js throttleLever) */
+.ck-yoke { width: 13%; height: auto; bottom: -24px; perspective: none; }
+.ck-yoke.l { left: 6%; }
+.ck-yoke.r { right: 6%; }
+.ck-yoke .ck-yoke-col, .ck-yoke .ck-yoke-grip { display: none; }
+.ck-lever-svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.9)); }
+.ck-yoke { width: 19%; bottom: -30px; }
+.ck-yoke.l { left: 2%; }
+.ck-yoke.r { right: 2%; }
+.ck-scene { padding-bottom: 120px; }
+.ck-yoke { bottom: 6px; }
