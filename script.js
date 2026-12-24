@@ -1067,7 +1067,7 @@
       done: function () { return Ship.flag("purge_quarantine") && Ship.flag("purge_bunksB"); } },
     { area: "bridge",  what: "PUT OUT THE FIRES", how: "Bridge Damage Control: discharge fire suppression.",
       done: function () { return Ship.flag("fire_suppressed"); } },
-    { area: null,      what: "WARP JUMP",        how: "Back on STATUS, initiate the warp jump once every system is nominal.",
+    { area: null,      what: "WARP JUMP",        how: "Once every system is nominal, engage the warp drive from the bridge or STATUS.",
       done: function () { return false; } }
   ];
 
@@ -1188,9 +1188,14 @@
      all the damage comes back, so the hunt starts over. */
   function warpReady() { return window.Ship && Ship.progress().complete; }
 
+  /* The jump is watched from the bridge: warpJump() moves there if
+     needed, then bridgeWarp() has the window's portal change colour and
+     swell until it fills the glass (areas.js viewport, canvas._warp),
+     and finally warpOverlay() runs the full screen jump into the warp. */
+  let pendingWarp = false;
   function warpJump() {
     if (!current || (current.fn !== status && current.fn !== shipArea)) {
-      say("WARP CONTROLS ARE ON THE STATUS SCREEN. TYPE STATUS.", "dim");
+      say("WARP CONTROLS ARE ON THE STATUS SCREEN AND THE BRIDGE. TYPE STATUS.", "dim");
       return;
     }
     if (!warpReady()) {
@@ -1199,6 +1204,19 @@
       return;
     }
     if (closeWindow) { closeWindow(); }
+    const onBridge = current.fn === shipArea && current.args && current.args[0] === "bridge";
+    if (!onBridge) { pendingWarp = true; go(shipArea, ["bridge"]); return; }
+    bridgeWarp();
+  }
+
+  function bridgeWarp() {
+    const view = document.querySelector("canvas.bp-view");
+    if (!view || !view._warp) { warpOverlay(0); return; }
+    if (view.scrollIntoView) { view.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    view._warp(function () { warpOverlay(3300); });     // skip the countdown: the bridge already did it
+  }
+
+  function warpOverlay(skip) {
     const crt = document.getElementById("crt");
     const fx = el("div", "warp");
     const canvas = el("canvas", "warp-canvas");
@@ -1211,7 +1229,7 @@
     const stars = [];
     for (let i = 0; i < 260; i++) { stars.push({ a: Math.random() * Math.PI * 2, r: Math.random() * 40, v: 0.4 + Math.random() * 2.4 }); }
     const color = getComputedStyle(document.body).getPropertyValue("--amber").trim() || "#ffb000";
-    const start = Date.now();
+    const start = Date.now() - (skip || 0);
     const script = [
       [0, "WARP DRIVE CHARGING"], [900, "3"], [1700, "2"], [2500, "1"], [3300, "JUMP"],
       [6200, "TRANSLATION COMPLETE"], [7600, "!! WARP STORM ON EXIT VECTOR !!"], [9200, "HULL BREACHES DETECTED. SYSTEMS FAILING."]
@@ -1303,8 +1321,13 @@
       enqueue(scene(sys, Ship.systems, {
         done: function () { render(); },
         open: function (which) { openRepairWindow(which, sys); },
-        go: function (areaId) { go(shipArea, [areaId]); }
+        go: function (areaId) { go(shipArea, [areaId]); },
+        warp: function () { warpJump(); }
       }));
+      // Arrived on the bridge to jump: start the portal sequence once it's drawn
+      if (id === "bridge" && pendingWarp) {
+        enqueue(function () { pendingWarp = false; bridgeWarp(); }, 0);
+      }
       // Repair puzzles: the reactor opens from its wall terminal; the rest sit under the scene
       if (window.Repairs && Repairs[id] && !WINDOWED_REPAIRS[id]) {
         blank();

@@ -425,9 +425,23 @@
     }
 
     let n = 0, raf = 0;
+    // Warp sequence (started by canvas._warp from script.js): over WARP_S
+    // seconds the rift shifts colour (red, violet, blue, white) and swells
+    // until it fills the window, then the glass flashes white and done()
+    // hands over to the full screen jump.
+    const WARP_S = 6;
+    let warpAt = -1, warpDone = null;
+    canvas._warp = function (done) {
+      if (reduce) { done(); return; }
+      warpAt = n; warpDone = done;
+    };
+    function warpProgress() { return warpAt < 0 ? 0 : Math.min(1, (n - warpAt) / 60 / WARP_S); }
     function draw() {
       if (gone(canvas)) { cancelAnimationFrame(raf); return; }
       const t = n / 60;
+      const wp = warpProgress();
+      ctx.save();
+      if (wp > 0.55) { ctx.translate((Math.random() - 0.5) * wp * 3, (Math.random() - 0.5) * wp * 3); }   // the ship shudders
       ctx.fillStyle = "#03040a"; ctx.fillRect(0, 0, W, H);
       stars.forEach(function (s) {
         const a = s.b * (0.6 + 0.4 * Math.sin(t * 2 + s.tw));
@@ -441,8 +455,38 @@
       g.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = g; ctx.fillRect(RIFT.x + rc - 46, RIFT.y + rc - 46, 92, 92);
       sprite(planetImg, PLANET, Math.floor(t * PLANET.fps));
-      sprite(riftImg, RIFT, Math.floor(t * RIFT.fps));
+      if (wp <= 0) {
+        sprite(riftImg, RIFT, Math.floor(t * RIFT.fps));
+      } else {
+        // the portal opens: colour shift and growth, faster and faster
+        const e = wp * wp;
+        const size = RIFT.size * (1 + e * 9);
+        const cx = RIFT.x + RIFT.size / 2, cy = RIFT.y + RIFT.size / 2;
+        const glowR = 46 + e * 260;
+        const gg = ctx.createRadialGradient(cx, cy, 2, cx, cy, glowR);
+        gg.addColorStop(0, "hsla(" + Math.round(350 - wp * 160) + ",100%," + Math.round(60 + wp * 30) + "%," + (0.35 + wp * 0.5).toFixed(2) + ")");
+        gg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = gg; ctx.fillRect(0, 0, W, H);
+        if (riftImg.complete && riftImg.naturalWidth) {
+          const f = Math.floor(t * (RIFT.fps + wp * 20)) % RIFT.frames;
+          ctx.filter = "hue-rotate(" + Math.round(wp * 220) + "deg) saturate(" + (1 + wp).toFixed(2) + ") brightness(" + (1 + wp * 1.5).toFixed(2) + ")";
+          ctx.drawImage(riftImg, (f % RIFT.cols) * RIFT.size, Math.floor(f / RIFT.cols) * RIFT.size, RIFT.size, RIFT.size,
+                        cx - size / 2, cy - size / 2, size, size);
+          ctx.filter = "none";
+        }
+        // countdown on the glass
+        const left = Math.ceil((1 - wp) * WARP_S);
+        ctx.font = "8px \"IBM Plex Mono\", monospace";
+        ctx.fillStyle = "rgba(200,240,255,0.9)";
+        ctx.fillText(wp < 0.85 ? "WARP CORE CHARGING  " + left : "JUMP", 8, 12);
+        if (wp > 0.85) {                                  // white out
+          ctx.fillStyle = "rgba(255,255,255," + ((wp - 0.85) / 0.15).toFixed(2) + ")";
+          ctx.fillRect(0, 0, W, H);
+        }
+        if (wp >= 1 && warpDone) { const d = warpDone; warpDone = null; setTimeout(d, 120); }
+      }
       frame();
+      ctx.restore();
       n++;
       if (!reduce) { raf = requestAnimationFrame(draw); }
     }
@@ -574,8 +618,10 @@
 
     const glare = el("div", "ck-glare");
     const dots = el("div", "ck-dotmatrix");
-    dots.appendChild(el("span", "ck-dotmatrix-text",
-      "VIGIL OF ASH    HULL " + (window.Ship ? Ship.hull() : 31) + "%    REACTOR STANDBY    VOX CH.9 SIGNAL UNKNOWN    AWAITING ENGINSEER    "));
+    const ready = !!(window.Ship && Ship.progress().complete);
+    dots.appendChild(el("span", "ck-dotmatrix-text", ready
+      ? "VIGIL OF ASH    ALL SYSTEMS NOMINAL    WARP DRIVE READY    ENGAGE WHEN READY    "
+      : "VIGIL OF ASH    HULL " + (window.Ship ? Ship.hull() : 31) + "%    REACTOR STANDBY    VOX CH.9 SIGNAL UNKNOWN    AWAITING ENGINSEER    "));
     glare.appendChild(dots);
     glare.appendChild(cautionWrap);
     panel.appendChild(glare);
@@ -786,6 +832,19 @@
       dc.appendChild(b);
     });
     pedestal.appendChild(dc);
+    // Every system nominal: the warp drive can be engaged from here
+    if (window.Ship && Ship.progress().complete) {
+      const warpBtn = el("button", "ck-warp", "ENGAGE WARP DRIVE");
+      warpBtn.type = "button";
+      warpBtn.dataset.ctl = "engage-warp";
+      warpBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        warpBtn.disabled = true;
+        gellerMsg("WARP DRIVE ENGAGED. OPENING THE RIFT...", "ok");
+        if (opts && opts.warp) { opts.warp(); }
+      });
+      pedestal.insertBefore(warpBtn, pedestal.firstChild);
+    }
 
     return panel;
   }
