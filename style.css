@@ -2451,3 +2451,7 @@ body.theme-retrowave:not(.red-alert):not(.green-mode) .emblem { filter: none; }
 .ck-warp:disabled { animation: none; opacity: 0.6; cursor: default; }
 @keyframes ck-warp-pulse { 50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 0 30px rgba(80, 220, 255, 0.85); } }
 @media (prefers-reduced-motion: reduce) { .ck-warp { animation: none; } }
+/* side windows during the warp jump: streaking stars (areas.js sideWindow) */
+.ck-sidewin-warp { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+.ck-sidewin-glass.warping .ck-sidewin-warp { opacity: 1; }
+.ck-sidewin-glass.warping .ck-star { opacity: 0 !important; transition: opacity 0.6s; }

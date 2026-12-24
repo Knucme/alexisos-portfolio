@@ -238,6 +238,44 @@
       glass.appendChild(st);
     }
     w.appendChild(glass);
+    // During the warp jump the side glass shows stars streaking past,
+    // pouring out of the vanishing point at the edge nearest the main
+    // window and stretching into longer lines as the jump builds.
+    const cv = el("canvas", "ck-sidewin-warp");
+    cv.width = 120; cv.height = 160;
+    glass.appendChild(cv);
+    function onWarp(ev) {
+      if (!cv.isConnected) { document.removeEventListener("alexisos-warp", onWarp); return; }
+      const ctx = cv.getContext && cv.getContext("2d");
+      if (!ctx) { return; }
+      glass.classList.add("warping");
+      const W = cv.width, H = cv.height, secs = (ev.detail && ev.detail.seconds) || 6;
+      const vx = side === "l" ? W + 10 : -10, vy = H * 0.45;          // vanishing point beside the main window
+      const ps = [];
+      for (let i = 0; i < 70; i++) {
+        const ang = (side === "l" ? Math.PI : 0) + (Math.random() - 0.5) * 2.2;
+        ps.push({ a: ang, d: 10 + Math.random() * 160, v: 0.5 + Math.random(), b: 0.4 + Math.random() * 0.6 });
+      }
+      const t0 = performance.now();
+      (function step(now) {
+        if (!cv.isConnected) { return; }
+        const wp = Math.min(1.25, (now - t0) / 1000 / secs), e = Math.min(1, wp) * Math.min(1, wp);
+        ctx.fillStyle = "rgba(3,4,10," + (0.35 + 0.4 * (1 - e)).toFixed(2) + ")";
+        ctx.fillRect(0, 0, W, H);
+        ctx.lineCap = "round";
+        ps.forEach(function (p) {
+          p.d += (0.4 + e * 9) * p.v;
+          if (p.d > 220) { p.d = 6 + Math.random() * 20; }
+          const len = 2 + e * 60 * p.v, ux = Math.cos(p.a), uy = Math.sin(p.a);
+          const x = vx + ux * p.d, y = vy + uy * p.d;
+          ctx.strokeStyle = "hsla(" + Math.round(220 - e * 40) + ",100%," + Math.round(82 + e * 12) + "%," + p.b.toFixed(2) + ")";
+          ctx.lineWidth = 1 + e * 0.8;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - ux * len, y - uy * len); ctx.stroke();
+        });
+        if (wp < 1.25) { requestAnimationFrame(step); }
+      })(t0);
+    }
+    document.addEventListener("alexisos-warp", onWarp);
     return w;
   }
 
@@ -434,6 +472,7 @@
     canvas._warp = function (done) {
       if (reduce) { done(); return; }
       warpAt = n; warpDone = done;
+      document.dispatchEvent(new CustomEvent("alexisos-warp", { detail: { seconds: WARP_S } }));
     };
     function warpProgress() { return warpAt < 0 ? 0 : Math.min(1, (n - warpAt) / 60 / WARP_S); }
     function draw() {
@@ -443,11 +482,26 @@
       ctx.save();
       if (wp > 0.55) { ctx.translate((Math.random() - 0.5) * wp * 3, (Math.random() - 0.5) * wp * 3); }   // the ship shudders
       ctx.fillStyle = "#03040a"; ctx.fillRect(0, 0, W, H);
-      stars.forEach(function (s) {
-        const a = s.b * (0.6 + 0.4 * Math.sin(t * 2 + s.tw));
-        ctx.fillStyle = "rgba(220,230,255," + a.toFixed(2) + ")";
-        ctx.fillRect(s.x, s.y, s.big ? 2 : 1, s.big ? 2 : 1);
-      });
+      if (wp <= 0) {
+        stars.forEach(function (s) {
+          const a = s.b * (0.6 + 0.4 * Math.sin(t * 2 + s.tw));
+          ctx.fillStyle = "rgba(220,230,255," + a.toFixed(2) + ")";
+          ctx.fillRect(s.x, s.y, s.big ? 2 : 1, s.big ? 2 : 1);
+        });
+      } else {
+        // jumping: stars rush outward from the rift and stretch into lines
+        const vx = RIFT.x + RIFT.size / 2, vy = RIFT.y + RIFT.size / 2, e = wp * wp;
+        ctx.lineCap = "round";
+        stars.forEach(function (s) {
+          if (s.d == null) { s.d = Math.hypot(s.x - vx, s.y - vy) || 1; s.ux = (s.x - vx) / s.d; s.uy = (s.y - vy) / s.d; }
+          s.d += 0.15 + e * 7 * (0.5 + s.b);
+          if (s.d > 260) { s.d = 4 + Math.random() * 30; }
+          const len = 1 + e * 46 * (0.4 + s.b), x = vx + s.ux * s.d, y = vy + s.uy * s.d;
+          ctx.strokeStyle = "hsla(" + Math.round(220 - wp * 40) + ",100%," + Math.round(80 + wp * 15) + "%," + (0.4 + s.b * 0.6).toFixed(2) + ")";
+          ctx.lineWidth = s.big ? 1.6 : 1;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - s.ux * len, y - s.uy * len); ctx.stroke();
+        });
+      }
       // red glow bleeding from the rift
       const rc = RIFT.size / 2;
       const g = ctx.createRadialGradient(RIFT.x + rc, RIFT.y + rc, 3, RIFT.x + rc, RIFT.y + rc, 46);
