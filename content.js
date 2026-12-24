@@ -21,12 +21,13 @@
    ---------------------------------------------------------------- */
 const PROFILE = {
   name: "Alexis Gonzalez",
-  title: "Junior Software Engineer, Backend Focus",
+  title: "Embedded Security and Reverse Engineering",
   location: "San Diego, California",
   intro: [
-    "Navy veteran turning a long standing interest in problem solving into a software engineering career, with a focus on backend development.",
+    "Navy veteran turning a long standing interest in problem solving into a career in embedded security: the small computers inside other products, and taking firmware apart to learn what it really does.",
     "Pursuing a B.S. in Computer Science at CSU San Marcos. Graduate of Fullstack Academy's Software Engineering Immersive.",
-    "Looking for a junior backend or fullstack role."
+    "In 2027 I'm building a packet sniffer in C, tearing down a router's firmware, writing a secure bootloader on an STM32 board, and keeping a reverse engineering notebook.",
+    "Looking for an embedded systems, reverse engineering, or junior cybersecurity role."
   ],
   email: "me@argonzalez.com",
   github: "https://github.com/Knucme",
@@ -40,17 +41,18 @@ const PROFILE = {
    The full PDF opens from resume.html.
    ---------------------------------------------------------------- */
 const SERVICE = {
-  headline: "Backend Developer | Computer Science Student | U.S. Navy Veteran",
-  summary: "Computer Science student at CSU San Marcos building backend systems in Java and Spring Boot. Led a five person team through a full backend migration of a real time point of sale platform, owning the architecture, authentication, and access control design. Navy veteran with a security operations and IT support background.",
+  headline: "Embedded Security and Reverse Engineering | Computer Science Student | U.S. Navy Veteran",
+  summary: "Computer Science student at CSU San Marcos working toward embedded systems and reverse engineering. Building hardware and security projects in C and Python on an STM32 Nucleo board: a packet sniffer, a router firmware teardown, a secure bootloader, and a reverse engineering notebook. Led a five person team through a full backend migration of a real time point of sale platform, owning the architecture, authentication, and access control design. Navy veteran with a security operations and IT support background.",
   skills: [
-    "Languages:       Java, JavaScript, Python, C/C++, SQL, HTML/CSS",
+    "Languages:       C/C++, Python, Java, JavaScript, SQL, HTML/CSS",
+    "Embedded/Sec:    STM32 Nucleo, UART, bare metal C, packet capture, firmware analysis, Linux (in progress through 2027 projects)",
     "Backend:         Spring Boot, Spring Security, Spring Data JPA / Hibernate, Node.js, Express, REST APIs, JWT, WebSockets",
     "Frontend/Tools:  React, Redux, PostgreSQL, Plotly, matplotlib, Tesseract / pytesseract, Git / GitHub, Maven, Linux"
   ],
   certifications: [
     "CompTIA IT Fundamentals (ITF+), 2023",
     "Google IT Support Specialization, 2023",
-    "In progress: CompTIA A+ (expected Oct 2026), Network+ (Dec 2026), Security+ (Jan 2027)"
+    "In progress: CompTIA Network+ (June 2027), Security+ (July 2027), A+ (August 2027)"
   ],
   experience: [
     "Security Supervisor | Allied Universal | Oct 2016 to Dec 2020 | Oceanside, CA",

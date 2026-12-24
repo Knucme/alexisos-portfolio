@@ -76,7 +76,7 @@
     }
     out("+++ FLAG ACCEPTED +++", "win", 200);
     out("Nice work. You read the source, decoded the key, and came back to submit it.", "", 200);
-    out("That's the kind of curiosity I bring to backend and security work.", "", 200);
+    out("That's the kind of curiosity I bring to embedded security and reverse engineering.", "", 200);
     out("If you're hiring, I'd like to hear from you: me@argonzalez.com", "", 200);
   }
   OS.register("flag", function (raw) { OS.echo(raw.replace(/\{.*\}/, "{...}")); checkFlag(raw); });
@@ -265,7 +265,7 @@
     OS.echo(raw);
     out("+++ PERSONNEL TRANSFER ORDER +++", "", 200);
     out("SUBJECT ........ ALEXIS GONZALEZ", "", 120);
-    out("BILLET ......... BACKEND / FULLSTACK DEVELOPER", "", 120);
+    out("BILLET ......... EMBEDDED SECURITY / REVERSE ENGINEER", "", 120);
     out("STATUS ......... APPROVED", "", 120);
     out("ROUTING TO VOX CHANNELS ...", "dim", 700);
     OS.enqueue(function () { OS.goContact(); });
