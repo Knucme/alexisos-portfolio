@@ -22,7 +22,7 @@
 const PROFILE = {
   name: "Alexis Gonzalez",
   title: "Junior Software Engineer, Backend Focus",
-  location: "Menifee, California",
+  location: "San Diego, California",
   intro: [
     "Navy veteran turning a long standing interest in problem solving into a software engineering career, with a focus on backend development.",
     "Pursuing a B.S. in Computer Science at CSU San Marcos. Graduate of Fullstack Academy's Software Engineering Immersive.",
